@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · COMMUNITY 360</title>
+  <link rel="stylesheet" href="/static/estilos.css?v=5">
+</head>
+
+<body>
+  <div class="estructura">
+    <!-- Barra lateral de navegación (Índice A-F) -->
+    <aside class="lateral" aria-label="Índice del panel">
+      <a class="lateral-marca" href="#sec-resumen">
+        <span class="logo-cuadros" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <strong>COMMUNITY 360</strong>
+      </a>
+
+      <p class="indice-titulo">Índice</p>
+      <ul class="menu-indice" id="menu-indice">
+        <li><a href="#sec-resumen" data-letra="A" data-clase="letra-a" data-nombre="Resumen" class="activo">
+          <span class="letra-indice letra-a">A</span><span>Resumen</span></a></li>
+        <li><a href="#sec-actividad" data-letra="B" data-clase="letra-b" data-nombre="Actividad en vivo">
+          <span class="letra-indice letra-b">B</span><span>Actividad</span></a></li>
+        <li><a href="#sec-comunidad" data-letra="C" data-clase="letra-c" data-nombre="Comunidad">
+          <span class="letra-indice letra-c">C</span><span>Comunidad</span></a></li>
+        <li><a href="#sec-calidad" data-letra="D" data-clase="letra-d" data-nombre="Calidad de datos">
+          <span class="letra-indice letra-d">D</span><span>Calidad de datos</span></a></li>
+        <li><a href="#sec-privacidad" data-letra="E" data-clase="letra-e" data-nombre="Privacidad">
+          <span class="letra-indice letra-e">E</span><span>Privacidad</span></a></li>
+      </ul>
+
+      <div class="lateral-pie">
+        <strong>Panel de solo lectura</strong>
+        Las altas, cambios y bajas de interacciones se operan exclusivamente vía API REST (Postman).
+      </div>
+    </aside>
+
+    <!-- Contenedor principal -->
+    <div class="contenedor-principal">
+      <header class="barra-superior">
+        <div class="miga" aria-live="polite">
+          <span id="miga-letra" class="letra-indice letra-a">A</span>
+          <span>Panel de lectura / <strong id="miga-seccion">Resumen</strong></span>
+        </div>
+
+        <div class="estado-sistema">
+          <span id="estado-api" class="pastilla-estado" data-estado="reconectando">
+            <span class="punto-estado"></span><span id="estado-api-texto">Consultando datos...</span>
+          </span>
+          <span id="estado-ws" class="pastilla-estado" data-estado="reconectando" role="status">
+            <span class="punto-estado"></span><span id="estado-ws-texto">Conectando WS...</span>
+          </span>
+          <span id="usuario" class="usuario-chip">Verificando...</span>
+          <span id="rol" class="rol-chip" hidden></span>
+          <button id="salir" class="boton-salir" type="button">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <main class="tablero">
+        <!-- Portada editorial -->
+        <header class="portada">
+          <div>
+            <h1>COMMUNITY 360</h1>
+            <p>Indicadores en tiempo real (WebSocket) e históricos (API REST sobre TiDB Cloud) para monitorear la
+              actividad, el bienestar, la trazabilidad del ETL y la privacidad de la comunidad.</p>
+          </div>
+          <div class="acciones-portada">
+            <button id="actualizar" class="boton-actualizar" type="button" title="Solicita snapshot por WebSocket y recarga consultas REST">
+              ↻ Actualizar
+            </button>
+            <span id="actualizado-en" class="marca-tiempo">Esperando primera lectura...</span>
+          </div>
+        </header>
+
+        <!-- ======================= A · RESUMEN ======================= -->
+        <section id="sec-resumen" class="bloque-seccion activo" data-titulo="Resumen" data-letra="A" data-clase="letra-a">
+          <div class="cabecera-seccion">
+            <h2><span class="letra-indice letra-a">A</span> Lectura de interacciones</h2>
+            <span class="etiqueta-fuente">WS /ws + GET /api/v1/historico/calidad-datos</span>
+          </div>
+          <p class="seccion-nota">Vista consolidada del flujo válido en operación frente a los registros aislados en
+            cuarentena durante el ETL, recalculada desde la base ante cada cambio.</p>
+
+          <div class="tira-kpis">
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra"></span>Interacciones válidas</span>
+              <span class="valor" id="k-total">–</span>
+              <span class="subtexto">Disponibles para consulta en vivo</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra terracota"></span>En cuarentena</span>
+              <span class="valor" id="q-resumen-cuarentena">–</span>
+              <span class="subtexto">Aisladas de la lectura válida</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra mostaza"></span>Tasa de cuarentena</span>
+              <span class="valor" id="q-resumen-tasa">–</span>
+              <span class="subtexto">Del total de interacciones revisadas</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra azul"></span>Usuarios participantes</span>
+              <span class="valor" id="k-usuarios">–</span>
+              <span class="subtexto">Autores únicos con actividad válida</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra oliva"></span>Sentimiento promedio</span>
+              <span class="valor" id="k-sentimiento">–</span>
+              <span class="subtexto">Escala continua [-1.000, +1.000]</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra ciruela"></span>Interacciones negativas</span>
+              <span class="valor" id="k-negativas">–</span>
+              <span class="subtexto" id="k-reacciones-sub">Reacciones / inter.: –</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= B · ACTIVIDAD EN VIVO ======================= -->
+        <section id="sec-actividad" class="bloque-seccion" data-titulo="Actividad en vivo" data-letra="B" data-clase="letra-b">
+          <div class="cabecera-seccion">
+            <h2><span class="letra-indice letra-b">B</span> Actividad en tiempo real</h2>
+            <span class="etiqueta-fuente">WebSocket /ws · recálculo íntegro en TiDB Cloud</span>
+          </div>
+          <p class="seccion-nota">Cada alta (POST), reemplazo (PUT), ajuste parcial (PATCH) o eliminación
+            (DELETE) enviada desde Postman recalcula todos los paneles sin recargar la página ni arrastrar saldos anteriores.</p>
+
+          <div class="rejilla-destacada">
+            <section class="panel">
+              <h3>Actividad por día</h3>
+              <p class="panel-sub">Interacciones válidas registradas por fecha UTC (el día pico se resalta en terracota).</p>
+              <div class="grafica" id="v-dia"></div>
+            </section>
+            <section class="panel">
+              <h3>Por canal</h3>
+              <p class="panel-sub">Volumen total y media de sentimiento (μ) en cada canal.</p>
+              <div class="grafica" id="v-canal"></div>
+            </section>
+          </div>
+
+          <div class="rejilla">
+            <section class="panel">
+              <h3>Clasificación de sentimiento</h3>
+              <p class="panel-sub">Positivo (≥ +0.25), neutro (-0.25 a +0.25) y negativo (≤ -0.25).</p>
+              <div class="grafica" id="v-sentimiento"></div>
+            </section>
+            <section class="panel">
+              <h3>Tipo de interacción</h3>
+              <p class="panel-sub">Distribución entre los 5 formatos válidos del esquema.</p>
+              <div class="grafica" id="v-tipo"></div>
+            </section>
+            <section class="panel">
+              <h3>Temas más comentados</h3>
+              <p class="panel-sub">Catálogo oficial de 8 temas de la comunidad.</p>
+              <div class="grafica" id="v-tema"></div>
+            </section>
+            <section class="panel">
+              <h3>Cambios recibidos en vivo</h3>
+              <p class="panel-sub">Últimas operaciones de escritura notificadas por /ws.</p>
+              <ol class="actividad" id="actividad"></ol>
+            </section>
+            <section class="panel ancho">
+              <h3>¿Cuándo participa la comunidad? Mapa de calor por día y hora</h3>
+              <p class="panel-sub">Concentración horaria (00h a 23h UTC) según día de la semana.</p>
+              <div class="grafica" id="v-calor"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ======================= C · COMUNIDAD ======================= -->
+        <section id="sec-comunidad" class="bloque-seccion" data-titulo="Comunidad" data-letra="C" data-clase="letra-c">
+          <div class="cabecera-seccion">
+            <h2><span class="letra-indice letra-c">C</span> Perfil histórico de la comunidad</h2>
+            <span class="etiqueta-fuente">GET /api/v1/historico/*</span>
+          </div>
+          <p class="seccion-nota">Padrón completo de miembros cargados en TiDB Cloud. Debajo de cada visualización se
+            registra como evidencia la ruta consultada, el código HTTP, la latencia y la hora local.</p>
+
+          <div class="tira-kpis">
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra"></span>Usuarios registrados</span>
+              <span class="valor" id="h-usuarios">–</span>
+              <span class="subtexto">Padrón depurado en tabla usuarios</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra oliva"></span>Activos</span>
+              <span class="valor" id="h-activos">–</span>
+              <span class="subtexto" id="h-activos-sub">Con participación reciente</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra mostaza"></span>En riesgo de abandono</span>
+              <span class="valor" id="h-riesgo">–</span>
+              <span class="subtexto">Candidatos a retención comunitaria</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra terracota"></span>Inactivos</span>
+              <span class="valor" id="h-inactivos">–</span>
+              <span class="subtexto">Sin actividad reciente</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra ciruela"></span>Creadores / artistas</span>
+              <span class="valor" id="h-artistas">–</span>
+              <span class="subtexto">Usuarios con es_artista = TRUE</span>
+            </div>
+          </div>
+          <p class="peticion" id="h-resumen-req" style="margin:-10px 0 18px;border:0"></p>
+
+          <section class="panel ancho" style="margin-bottom:16px">
+            <h3>Mapa geográfico de usuarios activos (con consentimiento)</h3>
+            <p class="panel-sub">Distribución por ciudad únicamente para miembros con estatus "activo" y consentimiento_datos = "si".</p>
+            <div class="grafica" id="h-mapa-activos"><p class="vacio">Cargando mapa...</p></div>
+            <p class="peticion" id="h-mapa-req"></p>
+          </section>
+
+          <div class="rejilla" id="rejilla-historico"></div>
+        </section>
+
+        <!-- ======================= D · CALIDAD DE DATOS ======================= -->
+        <section id="sec-calidad" class="bloque-seccion" data-titulo="Calidad de datos" data-letra="D" data-clase="letra-d">
+          <div class="cabecera-seccion">
+            <h2><span class="letra-indice letra-d">D</span> Calidad de datos y trazabilidad ETL</h2>
+            <span class="etiqueta-fuente">GET /api/v1/historico/calidad-datos</span>
+          </div>
+          <p class="seccion-nota">Auditoría directa sobre bitacora_etl y cuarentena_interacciones. Como TiDB Cloud
+            Starter mantiene deshabilitados los CHECK, la integridad referencial y de dominio se garantiza en el ETL y en la API.</p>
+
+          <div class="tira-kpis">
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra"></span>Total revisadas</span>
+              <span class="valor" id="q-revisadas">–</span>
+              <span class="subtexto">Suma de válidas actuales + cuarentena</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra oliva"></span>Interacciones válidas</span>
+              <span class="valor" id="q-validas">–</span>
+              <span class="subtexto">Con id_usuario existente y reglas cumplidas</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra terracota"></span>En cuarentena</span>
+              <span class="valor" id="q-cuarentena">–</span>
+              <span class="subtexto">Rechazadas y resguardadas para auditoría</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra mostaza"></span>Tasa de cuarentena</span>
+              <span class="valor" id="q-tasa">–</span>
+              <span class="subtexto">Proporción aislada sobre el total revisado</span>
+            </div>
+          </div>
+
+          <div class="rejilla">
+            <section class="panel">
+              <h3>Motivos de rechazo en cuarentena</h3>
+              <p class="panel-sub">Clasificación registrada en cuarentena_interacciones.motivo_rechazo.</p>
+              <div class="grafica" id="q-motivos"></div>
+              <p class="peticion" id="q-req"></p>
+            </section>
+            <section class="panel">
+              <h3>Bitácora de ejecuciones del ETL (bitacora_etl)</h3>
+              <p class="panel-sub">Conteos oficiales por archivo procesado en la Fase 2.</p>
+              <div class="tabla-envoltura" id="q-bitacora"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ======================= E · PRIVACIDAD ======================= -->
+        <section id="sec-privacidad" class="bloque-seccion" data-titulo="Privacidad" data-letra="E" data-clase="letra-e">
+          <div class="cabecera-seccion">
+            <h2><span class="letra-indice letra-e">E</span> Privacidad y consentimiento de datos</h2>
+            <span class="etiqueta-fuente">GET /api/v1/historico/privacidad</span>
+          </div>
+          <p class="seccion-nota">Regla obligatoria: para todo usuario con consentimiento_datos = "no", ni ciudad,
+            estado, país, zona horaria ni coordenadas se guardan ni se exponen (id_ubicacion = NULL en usuarios e interacciones).</p>
+
+          <div id="p-sello" class="sello-privacidad" data-fuga="false">
+            <strong id="p-sello-titulo">Verificando cumplimiento de privacidad en TiDB Cloud...</strong>
+            <span id="p-sello-detalle"></span>
+          </div>
+
+          <div class="tira-kpis">
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra oliva"></span>Consentimiento otorgado ("sí")</span>
+              <span class="valor" id="p-si">–</span>
+              <span class="subtexto" id="p-si-pct">Ubicación habilitada para análisis agregado</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra ciruela"></span>Sin consentimiento ("no")</span>
+              <span class="valor" id="p-no">–</span>
+              <span class="subtexto">Ubicación y coordenadas anonimizadas (NULL)</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra"></span>Interacciones sin ubicación</span>
+              <span class="valor" id="p-inter-no">–</span>
+              <span class="subtexto">De autores con consentimiento_datos = "no"</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-etiqueta"><span class="kpi-barra mostaza"></span>Fugas detectadas</span>
+              <span class="valor" id="p-fugas">–</span>
+              <span class="subtexto">Registros "no" con ubicación o coordenadas ≠ NULL</span>
+            </div>
+          </div>
+
+          <div class="rejilla">
+            <section class="panel">
+              <h3>Proporción de consentimiento en usuarios</h3>
+              <p class="panel-sub">Distribución sobre los 1,068 perfiles registrados.</p>
+              <div class="grafica" id="p-dona"></div>
+              <p class="peticion" id="p-req"></p>
+            </section>
+            <section class="panel">
+              <h3>Ciudades con más usuarios (solo consentimiento = "sí")</h3>
+              <p class="panel-sub">Excluye estrictamente a los 171 usuarios sin consentimiento.</p>
+              <div class="grafica" id="p-ciudades"></div>
+              <p class="peticion" id="p-ciudades-req"></p>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/graficas.js?v=5"></script>
+  <script src="/static/dashboard.js?v=5"></script>
+</body>
+
+</html>

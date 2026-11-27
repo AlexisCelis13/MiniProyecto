@@ -1,0 +1,686 @@
+{
+  "info": {
+    "name": "COMMUNITY 360",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Antes de usarla: en las variables de la colección escribe tu usuario y tu clave, y ejecuta 'Iniciar sesión'. El token se guarda solo."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "usuario",
+      "value": "admin"
+    },
+    {
+      "key": "clave",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación",
+      "item": [
+        {
+          "name": "Iniciar sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario}}\",\n  \"password\": \"{{clave}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('devuelve token', () => pm.expect(j.access_token).to.be.a('string'));",
+                  "pm.collectionVariables.set('token', j.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sesión actual",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Endpoint protegido SIN token (debe dar 401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/estado",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 sin token', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Endpoint protegido con token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/estado"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Contraseña incorrecta (debe dar 401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario}}\",\n  \"password\": \"clave-incorrecta-123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cerrar sesión",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base}}/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Interacciones (CRUD, cambian el dashboard en vivo)",
+      "item": [
+        {
+          "name": "Listar (página 1)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/interacciones?pagina=1&limite=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar filtrado (canal 2, tipo mensaje)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/interacciones?id_canal=2&tipo=mensaje&limite=5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CREAR interacción (POST → 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/api/v1/interacciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"U000001\",\n  \"id_canal\": 2,\n  \"id_tema\": 3,\n  \"tipo\": \"comentario\",\n  \"texto\": \"¿A qué hora empieza el evento del sábado?\",\n  \"sentimiento\": 0.55,\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"reacciones_recibidas\": 2,\n  \"etiquetas\": [\n    \"evento\",\n    \"aviso\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('id', j.id_interaccion);",
+                  "pm.test('trae Location', () => pm.expect(pm.response.headers.get('Location')).to.include(j.id_interaccion));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver detalle de la creada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/interacciones/{{id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MODIFICAR parcial (PATCH → 200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/api/v1/interacciones/{{id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sentimiento\": -0.8,\n  \"reacciones_recibidas\": 9\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "REEMPLAZAR completa (PUT → 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/api/v1/interacciones/{{id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"U000001\",\n  \"id_canal\": 2,\n  \"id_tema\": 3,\n  \"tipo\": \"comentario\",\n  \"texto\": \"Texto reemplazado desde PUT\",\n  \"sentimiento\": -0.4,\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"reacciones_recibidas\": 2,\n  \"etiquetas\": [\n    \"reglas\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ELIMINAR (DELETE → 204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base}}/api/v1/interacciones/{{id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver la eliminada (debe dar 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/interacciones/{{id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Validaciones (errores esperados)",
+      "item": [
+        {
+          "name": "Usuario inexistente (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/api/v1/interacciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"U999999\",\n  \"id_canal\": 2,\n  \"id_tema\": 3,\n  \"tipo\": \"comentario\",\n  \"texto\": \"¿A qué hora empieza el evento del sábado?\",\n  \"sentimiento\": 0.55,\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"reacciones_recibidas\": 2,\n  \"etiquetas\": [\n    \"evento\",\n    \"aviso\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sentimiento fuera de rango (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/api/v1/interacciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"U000001\",\n  \"id_canal\": 2,\n  \"id_tema\": 3,\n  \"tipo\": \"comentario\",\n  \"texto\": \"¿A qué hora empieza el evento del sábado?\",\n  \"sentimiento\": 3,\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"reacciones_recibidas\": 2,\n  \"etiquetas\": [\n    \"evento\",\n    \"aviso\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reacción con texto (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/api/v1/interacciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"U000001\",\n  \"id_canal\": 2,\n  \"id_tema\": 3,\n  \"tipo\": \"reaccion\",\n  \"texto\": \"¿A qué hora empieza el evento del sábado?\",\n  \"sentimiento\": 0.55,\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"reacciones_recibidas\": 2,\n  \"etiquetas\": [\n    \"evento\",\n    \"aviso\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mensaje sin texto (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/api/v1/interacciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"U000001\",\n  \"id_canal\": 2,\n  \"id_tema\": 3,\n  \"tipo\": \"comentario\",\n  \"texto\": null,\n  \"sentimiento\": 0.55,\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"reacciones_recibidas\": 2,\n  \"etiquetas\": [\n    \"evento\",\n    \"aviso\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Etiqueta que no existe (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/api/v1/interacciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"U000001\",\n  \"id_canal\": 2,\n  \"id_tema\": 3,\n  \"tipo\": \"comentario\",\n  \"texto\": \"¿A qué hora empieza el evento del sábado?\",\n  \"sentimiento\": 0.55,\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"reacciones_recibidas\": 2,\n  \"etiquetas\": [\n    \"inventada\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Campo no permitido id_ubicacion (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/api/v1/interacciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"U000001\",\n  \"id_canal\": 2,\n  \"id_tema\": 3,\n  \"tipo\": \"comentario\",\n  \"texto\": \"¿A qué hora empieza el evento del sábado?\",\n  \"sentimiento\": 0.55,\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"reacciones_recibidas\": 2,\n  \"etiquetas\": [\n    \"evento\",\n    \"aviso\"\n  ],\n  \"id_ubicacion\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Id con formato inválido (422)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/interacciones/ABC"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Interacción que no existe (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/interacciones/I9999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Usuarios y catálogos",
+      "item": [
+        {
+          "name": "Catálogos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/catalogos"
+          }
+        },
+        {
+          "name": "Listar usuarios en riesgo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/usuarios?estatus=en_riesgo&limite=10"
+          }
+        },
+        {
+          "name": "Detalle de un usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/usuarios/U000001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Históricos (los usa el dashboard)",
+      "item": [
+        {
+          "name": "Resumen",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/historico/resumen"
+          }
+        },
+        {
+          "name": "Usuarios por estatus",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/historico/usuarios-por-estatus"
+          }
+        },
+        {
+          "name": "Usuarios por canal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/historico/usuarios-por-canal"
+          }
+        },
+        {
+          "name": "Estatus por canal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/historico/estatus-por-canal"
+          }
+        },
+        {
+          "name": "Usuarios por rango de edad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/historico/usuarios-por-rango-edad"
+          }
+        },
+        {
+          "name": "Usuarios por ciudad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/historico/usuarios-por-ciudad"
+          }
+        },
+        {
+          "name": "Altas por año",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/historico/altas-por-anio"
+          }
+        },
+        {
+          "name": "Intereses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/api/v1/historico/intereses"
+          }
+        }
+      ]
+    }
+  ]
+}

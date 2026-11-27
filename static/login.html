@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · COMMUNITY 360</title>
+  <link rel="stylesheet" href="/static/estilos.css?v=4">
+</head>
+<body>
+  <main class="acceso">
+    <section class="panel-marca" aria-label="Presentación">
+      <div>
+        <div class="marca-insignia">
+          <span class="logo-cuadros" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span style="font-size:0.82rem;letter-spacing:0.1em;text-transform:uppercase;color:#c5c2b6">Panel analítico en la nube</span>
+        </div>
+        <h1>COMMUNITY 360</h1>
+        <p>Monitoreo en tiempo real, trazabilidad ETL y gobernanza de privacidad en los seis canales de la comunidad.</p>
+      </div>
+
+      <!-- Los seis nodos son los canales reales del catálogo en TiDB Cloud -->
+      <svg class="anillo" viewBox="0 0 400 400" role="img" aria-label="Seis canales conectados alrededor de un centro">
+        <circle class="orbita" cx="200" cy="200" r="130"/>
+        <text class="centro" x="200" y="206">360</text>
+        <text class="centro-sub" x="200" y="228">comunidad</text>
+        <g>
+          <circle class="nodo" cx="200" cy="70" r="9"/>
+          <text class="etiqueta" x="200" y="48" text-anchor="middle">Telegram</text>
+          <circle class="nodo" cx="312.6" cy="135" r="9"/>
+          <text class="etiqueta" x="328" y="124" text-anchor="start">Facebook</text>
+          <circle class="nodo" cx="312.6" cy="265" r="9"/>
+          <text class="etiqueta" x="328" y="288" text-anchor="start">Instagram</text>
+          <circle class="nodo" cx="200" cy="330" r="9"/>
+          <text class="etiqueta" x="200" y="362" text-anchor="middle">TikTok</text>
+          <circle class="nodo" cx="87.4" cy="265" r="9"/>
+          <text class="etiqueta" x="72" y="288" text-anchor="end">Twitter/X</text>
+          <circle class="nodo" cx="87.4" cy="135" r="9"/>
+          <text class="etiqueta" x="72" y="124" text-anchor="end">Discord</text>
+        </g>
+      </svg>
+
+      <div class="pie-marca">
+        Persistencia SQL en TiDB Cloud · Sesión protegida con JWT HttpOnly y bcrypt.
+      </div>
+    </section>
+
+    <section class="panel-form">
+      <div class="tarjeta">
+        <span class="etiqueta-sup">Acceso autenticado</span>
+        <h2>Iniciar sesión</h2>
+        <p class="sub">Ingresa con tu cuenta de administración o análisis para abrir el panel de lectura.</p>
+
+        <form id="form-login" novalidate>
+          <div class="campo">
+            <label for="username">Usuario o correo electrónico</label>
+            <input id="username" name="username" type="text" autocomplete="username"
+                   maxlength="100" required autofocus>
+          </div>
+          <div class="campo">
+            <label for="password">Contraseña</label>
+            <input id="password" name="password" type="password" autocomplete="current-password"
+                   maxlength="128" required>
+          </div>
+          <p id="mensaje" class="mensaje" role="alert" aria-live="assertive"></p>
+          <button id="entrar" class="boton" type="submit">Entrar al panel</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <script src="/static/login.js"></script>
+</body>
+</html>
