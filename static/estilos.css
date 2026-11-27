@@ -744,6 +744,15 @@ body {
   grid-column: 1 / -1;
 }
 
+.panel.panel-mediano {
+  grid-column: 1 / -1;
+}
+
+.panel.panel-mediano .grafica svg {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
 .panel .grafica {
   flex: 1;
   min-height: 60px;
