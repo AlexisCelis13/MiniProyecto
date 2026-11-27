@@ -116,11 +116,6 @@ async function pedir(ruta) {
   };
 }
 
-function lineaPeticion(ruta, r) {
-  const clase = r.estado >= 200 && r.estado < 300 ? "ok" : "mal";
-  return `GET ${G.esc(ruta)} · <span class="${clase}">${r.estado} ${G.esc(r.texto || "OK")}</span> · ${r.ms} ms · ${r.hora.toLocaleTimeString("es-MX")}`;
-}
-
 function sincronizarResumenCuarentena() {
   if (ultimaCuarentena === null) return;
   const validas = ultimoTotalVivo !== null ? ultimoTotalVivo : 0;
@@ -135,7 +130,6 @@ function sincronizarResumenCuarentena() {
 
 async function cargarCalidadYPrivacidad() {
   const pCalidad = pedir("/api/v1/historico/calidad-datos").then((r) => {
-    $("q-req").innerHTML = lineaPeticion("/api/v1/historico/calidad-datos", r);
     if (!r.datos) return;
     const d = r.datos;
     ultimaCuarentena = d.en_cuarentena;
@@ -176,7 +170,6 @@ async function cargarCalidadYPrivacidad() {
   });
 
   const pPrivacidad = pedir("/api/v1/historico/privacidad").then((r) => {
-    $("p-req").innerHTML = lineaPeticion("/api/v1/historico/privacidad", r);
     if (!r.datos) return;
     const d = r.datos;
     const fugas = d.fugas_usuarios + d.fugas_interacciones;
@@ -201,7 +194,6 @@ async function cargarCalidadYPrivacidad() {
   });
 
   const pCiudades = pedir("/api/v1/historico/usuarios-por-ciudad").then((r) => {
-    $("p-ciudades-req").innerHTML = lineaPeticion("/api/v1/historico/usuarios-por-ciudad", r);
     $("p-ciudades").innerHTML = r.datos
       ? G.barras(r.datos, { izq: 136, color: () => "#22d3ee", etiqueta: "Ciudades con más usuarios" })
       : '<p class="vacio">No se pudo cargar ciudades.</p>';
@@ -219,7 +211,6 @@ function prepararRejillaHistorico() {
          <h3>${G.esc(h.titulo)}</h3>
          <p class="panel-sub">${G.esc(h.sub)}</p>
          <div class="grafica" id="hg-${i}"><p class="vacio">Cargando...</p></div>
-         <p class="peticion" id="hp-${i}"></p>
        </section>`);
   });
 }
@@ -230,7 +221,6 @@ async function cargarHistorico() {
 
   try {
     const resumen = pedir("/api/v1/historico/resumen").then((r) => {
-      $("h-resumen-req").innerHTML = lineaPeticion("/api/v1/historico/resumen", r);
       if (!r.datos) return;
       const d = r.datos;
       const pct = (x) => (d.total ? ((x / d.total) * 100).toFixed(1) : "0.0") + "%";
@@ -243,7 +233,6 @@ async function cargarHistorico() {
     });
 
     const mapaActivos = pedir("/api/v1/historico/mapa-activos").then((r) => {
-      $("h-mapa-req").innerHTML = lineaPeticion("/api/v1/historico/mapa-activos", r);
       $("h-mapa-activos").innerHTML = r.datos
         ? G.mapaActivos(r.datos)
         : '<p class="vacio">No se pudo cargar el mapa de activos.</p>';
@@ -252,7 +241,6 @@ async function cargarHistorico() {
     const graficas = HISTORICOS.map(async (h, i) => {
       try {
         const r = await pedir(h.ruta);
-        $("hp-" + i).innerHTML = lineaPeticion(h.ruta, r);
         $("hg-" + i).innerHTML = r.datos ? h.dibujar(r.datos) : '<p class="vacio">No se pudo cargar esta gráfica.</p>';
       } catch (e) {
         if (e.message !== "sin sesión") {

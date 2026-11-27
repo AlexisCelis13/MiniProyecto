@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard · COMMUNITY 360</title>
-  <link rel="stylesheet" href="/static/estilos.css?v=5">
+  <link rel="stylesheet" href="/static/estilos.css?v=6">
 </head>
 
 <body>
@@ -63,8 +63,6 @@
         <header class="portada">
           <div>
             <h1>COMMUNITY 360</h1>
-            <p>Indicadores en tiempo real (WebSocket) e históricos (API REST sobre TiDB Cloud) para monitorear la
-              actividad, el bienestar, la trazabilidad del ETL y la privacidad de la comunidad.</p>
           </div>
           <div class="acciones-portada">
             <button id="actualizar" class="boton-actualizar" type="button" title="Solicita snapshot por WebSocket y recarga consultas REST">
@@ -204,13 +202,10 @@
               <span class="subtexto">Usuarios con es_artista = TRUE</span>
             </div>
           </div>
-          <p class="peticion" id="h-resumen-req" style="margin:-10px 0 18px;border:0"></p>
-
           <section class="panel ancho" style="margin-bottom:16px">
             <h3>Mapa geográfico de usuarios activos (con consentimiento)</h3>
             <p class="panel-sub">Distribución por ciudad únicamente para miembros con estatus "activo" y consentimiento_datos = "si".</p>
             <div class="grafica" id="h-mapa-activos"><p class="vacio">Cargando mapa...</p></div>
-            <p class="peticion" id="h-mapa-req"></p>
           </section>
 
           <div class="rejilla" id="rejilla-historico"></div>
@@ -253,7 +248,6 @@
               <h3>Motivos de rechazo en cuarentena</h3>
               <p class="panel-sub">Clasificación registrada en cuarentena_interacciones.motivo_rechazo.</p>
               <div class="grafica" id="q-motivos"></div>
-              <p class="peticion" id="q-req"></p>
             </section>
             <section class="panel">
               <h3>Bitácora de ejecuciones del ETL (bitacora_etl)</h3>
@@ -305,13 +299,11 @@
               <h3>Proporción de consentimiento en usuarios</h3>
               <p class="panel-sub">Distribución sobre los 1,068 perfiles registrados.</p>
               <div class="grafica" id="p-dona"></div>
-              <p class="peticion" id="p-req"></p>
             </section>
             <section class="panel">
               <h3>Ciudades con más usuarios (solo consentimiento = "sí")</h3>
               <p class="panel-sub">Excluye estrictamente a los 171 usuarios sin consentimiento.</p>
               <div class="grafica" id="p-ciudades"></div>
-              <p class="peticion" id="p-ciudades-req"></p>
             </section>
           </div>
         </section>
@@ -319,8 +311,8 @@
     </div>
   </div>
 
-  <script src="/static/graficas.js?v=5"></script>
-  <script src="/static/dashboard.js?v=5"></script>
+  <script src="/static/graficas.js?v=6"></script>
+  <script src="/static/dashboard.js?v=6"></script>
 </body>
 
 </html>
