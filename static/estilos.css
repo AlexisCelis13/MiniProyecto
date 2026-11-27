@@ -793,13 +793,13 @@ body {
 
 /* ---------- Elementos SVG ---------- */
 .g-et {
-  font-size: 12.5px;
+  font-size: 14px;
   fill: #cbd5e1;
   font-weight: 500;
 }
 
 .g-val {
-  font-size: 12.5px;
+  font-size: 14px;
   fill: #f8fafc;
   font-weight: 700;
   font-variant-numeric: tabular-nums;

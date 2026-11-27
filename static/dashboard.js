@@ -282,7 +282,7 @@ function pintarIndicadores(ind) {
     { centro: "interacciones", etiqueta: "Tipo de interacción" });
   $("v-sentimiento").innerHTML = G.dona(ind.sentimiento, (x) => G.COLOR_SENTIMIENTO[x.nombre],
     { centro: "interacciones", etiqueta: "Sentimiento" });
-  $("v-tema").innerHTML = G.barras(ind.por_tema, { izq: 156, color: () => "#22d3ee", etiqueta: "Temas más comentados" });
+  $("v-tema").innerHTML = G.barras(ind.por_tema, { izq: 165, color: () => "#22d3ee", etiqueta: "Temas más comentados" });
   $("v-calor").innerHTML = G.calor(ind.calor);
 }
 
