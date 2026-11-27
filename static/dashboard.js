@@ -276,9 +276,6 @@ function pintarIndicadores(ind) {
   $("v-canal").innerHTML = G.barras(ind.por_canal, {
     izq: 88,
     color: (x) => G.COLOR_CANAL[x.nombre] || G.PALETA[6],
-    extra: (x) => (x.sentimiento_promedio === null || x.sentimiento_promedio === undefined)
-      ? "μ –"
-      : `μ ${(x.sentimiento_promedio > 0 ? "+" : "") + Number(x.sentimiento_promedio).toFixed(2)}`,
     etiqueta: "Interacciones por canal",
   });
   $("v-tipo").innerHTML = G.dona(ind.por_tipo, (x, i) => G.COLOR_TIPO[i % G.COLOR_TIPO.length],
