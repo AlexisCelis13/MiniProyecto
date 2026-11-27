@@ -35,10 +35,12 @@ def test_totales_y_promedios():
 
 
 def test_clasificacion_de_sentimiento():
-    # positivo: 0.80 | negativo: -0.50 y -0.25 (el umbral cuenta) | neutro: 0.10
+    # positivo: 0.80 | negativo: -0.50 y -0.25 (< 0) | neutro: 0.10 (0 <= s < 0.25)
     r = calcular()
     assert {x["nombre"]: x["total"] for x in r["sentimiento"]} == {"positivo": 1, "neutro": 1, "negativo": 2}
     assert r["pct_negativas"] == 50.0
+    cero = calcular([fila("U000001", datetime(2026, 11, 2, 10, 5), 1, "mensaje", 1, 0.0, 0)])
+    assert {x["nombre"]: x["total"] for x in cero["sentimiento"]} == {"positivo": 0, "neutro": 1, "negativo": 0}
 
 
 def test_por_canal_tipo_y_tema():

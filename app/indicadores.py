@@ -7,8 +7,8 @@ Definiciones (N = número de interacciones en la base en ese momento):
   sentimiento_promedio   S = (1/N) * suma(sentimiento_i), redondeado a 3 decimales
   reacciones_total       R = suma(reacciones_recibidas_i)
   reacciones_promedio    R / N, redondeado a 2 decimales
-  pct_negativas          100 * n_neg / N, con interacción negativa si sentimiento <= -0.25
-  sentimiento (dona)     positivo si s >= 0.25, negativo si s <= -0.25, neutro en otro caso
+  pct_negativas          100 * n_neg / N, con interacción negativa si sentimiento < 0
+  sentimiento (dona)     positivo si s >= 0.25, negativo si s < 0, neutro en otro caso (0 <= s < 0.25)
   por_canal / por_tema / por_tipo   conteos por categoría; por canal también la media de s
   calor[d][h]            número de interacciones con día de la semana d (lunes = 0) y hora h (UTC)
   por_etiqueta           conteo de filas de interaccion_etiqueta por etiqueta
@@ -34,7 +34,7 @@ def calcular(filas, canales, temas, etiquetas_por_id, conteo_etiquetas):
     n = len(filas)
     sentimientos = [float(f["sentimiento"]) for f in filas]
     reacciones = sum(int(f["reacciones_recibidas"]) for f in filas)
-    negativas = sum(1 for s in sentimientos if s <= -UMBRAL)
+    negativas = sum(1 for s in sentimientos if s < 0)
     positivas = sum(1 for s in sentimientos if s >= UMBRAL)
 
     por_canal = []
