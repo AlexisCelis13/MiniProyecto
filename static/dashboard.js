@@ -293,8 +293,9 @@ const ETIQUETA_ACCION = { creada: "Creada", modificada: "Modificada", eliminada:
 
 function pintarEventos(eventos, nuevo) {
   const lista = $("actividad");
+  if (!lista) return;
   if (!eventos.length) {
-    lista.innerHTML = '<li style="display:block;color:var(--tinta-suave)">Sin cambios en esta sesión aún. Envía POST, PUT, PATCH o DELETE desde Postman y aparecerá aquí al instante.</li>';
+    lista.innerHTML = '<li style="display:block;color:var(--tinta-suave)">Sin cambios en esta sesión aún.</li>';
     return;
   }
   lista.innerHTML = eventos.map((e, i) => `

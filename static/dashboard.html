@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard · COMMUNITY 360</title>
-  <link rel="stylesheet" href="/static/estilos.css?v=6">
+  <link rel="stylesheet" href="/static/estilos.css?v=7">
 </head>
 
 <body>
@@ -30,11 +30,6 @@
         <li><a href="#sec-privacidad" data-letra="E" data-clase="letra-e" data-nombre="Privacidad">
           <span class="letra-indice letra-e">E</span><span>Privacidad</span></a></li>
       </ul>
-
-      <div class="lateral-pie">
-        <strong>Panel de solo lectura</strong>
-        Las altas, cambios y bajas de interacciones se operan exclusivamente vía API REST (Postman).
-      </div>
     </aside>
 
     <!-- Contenedor principal -->
@@ -74,12 +69,9 @@
 
         <!-- ======================= A · RESUMEN ======================= -->
         <section id="sec-resumen" class="bloque-seccion activo" data-titulo="Resumen" data-letra="A" data-clase="letra-a">
-          <div class="cabecera-seccion">
+          <div class="cabecera-seccion" style="margin-bottom:16px">
             <h2><span class="letra-indice letra-a">A</span> Lectura de interacciones</h2>
-            <span class="etiqueta-fuente">WS /ws + GET /api/v1/historico/calidad-datos</span>
           </div>
-          <p class="seccion-nota">Vista consolidada del flujo válido en operación frente a los registros aislados en
-            cuarentena durante el ETL, recalculada desde la base ante cada cambio.</p>
 
           <div class="tira-kpis">
             <div class="kpi">
@@ -117,12 +109,9 @@
 
         <!-- ======================= B · ACTIVIDAD EN VIVO ======================= -->
         <section id="sec-actividad" class="bloque-seccion" data-titulo="Actividad en vivo" data-letra="B" data-clase="letra-b">
-          <div class="cabecera-seccion">
+          <div class="cabecera-seccion" style="margin-bottom:16px">
             <h2><span class="letra-indice letra-b">B</span> Actividad en tiempo real</h2>
-            <span class="etiqueta-fuente">WebSocket /ws · recálculo íntegro en TiDB Cloud</span>
           </div>
-          <p class="seccion-nota">Cada alta (POST), reemplazo (PUT), ajuste parcial (PATCH) o eliminación
-            (DELETE) enviada desde Postman recalcula todos los paneles sin recargar la página ni arrastrar saldos anteriores.</p>
 
           <div class="rejilla-destacada">
             <section class="panel">
@@ -148,15 +137,10 @@
               <p class="panel-sub">Distribución entre los 5 formatos válidos del esquema.</p>
               <div class="grafica" id="v-tipo"></div>
             </section>
-            <section class="panel">
+            <section class="panel ancho">
               <h3>Temas más comentados</h3>
               <p class="panel-sub">Catálogo oficial de 8 temas de la comunidad.</p>
               <div class="grafica" id="v-tema"></div>
-            </section>
-            <section class="panel">
-              <h3>Cambios recibidos en vivo</h3>
-              <p class="panel-sub">Últimas operaciones de escritura notificadas por /ws.</p>
-              <ol class="actividad" id="actividad"></ol>
             </section>
             <section class="panel ancho">
               <h3>¿Cuándo participa la comunidad? Mapa de calor por día y hora</h3>
@@ -168,12 +152,9 @@
 
         <!-- ======================= C · COMUNIDAD ======================= -->
         <section id="sec-comunidad" class="bloque-seccion" data-titulo="Comunidad" data-letra="C" data-clase="letra-c">
-          <div class="cabecera-seccion">
+          <div class="cabecera-seccion" style="margin-bottom:16px">
             <h2><span class="letra-indice letra-c">C</span> Perfil histórico de la comunidad</h2>
-            <span class="etiqueta-fuente">GET /api/v1/historico/*</span>
           </div>
-          <p class="seccion-nota">Padrón completo de miembros cargados en TiDB Cloud. Debajo de cada visualización se
-            registra como evidencia la ruta consultada, el código HTTP, la latencia y la hora local.</p>
 
           <div class="tira-kpis">
             <div class="kpi">
@@ -213,12 +194,9 @@
 
         <!-- ======================= D · CALIDAD DE DATOS ======================= -->
         <section id="sec-calidad" class="bloque-seccion" data-titulo="Calidad de datos" data-letra="D" data-clase="letra-d">
-          <div class="cabecera-seccion">
+          <div class="cabecera-seccion" style="margin-bottom:16px">
             <h2><span class="letra-indice letra-d">D</span> Calidad de datos y trazabilidad ETL</h2>
-            <span class="etiqueta-fuente">GET /api/v1/historico/calidad-datos</span>
           </div>
-          <p class="seccion-nota">Auditoría directa sobre bitacora_etl y cuarentena_interacciones. Como TiDB Cloud
-            Starter mantiene deshabilitados los CHECK, la integridad referencial y de dominio se garantiza en el ETL y en la API.</p>
 
           <div class="tira-kpis">
             <div class="kpi">
@@ -259,12 +237,9 @@
 
         <!-- ======================= E · PRIVACIDAD ======================= -->
         <section id="sec-privacidad" class="bloque-seccion" data-titulo="Privacidad" data-letra="E" data-clase="letra-e">
-          <div class="cabecera-seccion">
+          <div class="cabecera-seccion" style="margin-bottom:16px">
             <h2><span class="letra-indice letra-e">E</span> Privacidad y consentimiento de datos</h2>
-            <span class="etiqueta-fuente">GET /api/v1/historico/privacidad</span>
           </div>
-          <p class="seccion-nota">Regla obligatoria: para todo usuario con consentimiento_datos = "no", ni ciudad,
-            estado, país, zona horaria ni coordenadas se guardan ni se exponen (id_ubicacion = NULL en usuarios e interacciones).</p>
 
           <div id="p-sello" class="sello-privacidad" data-fuga="false">
             <strong id="p-sello-titulo">Verificando cumplimiento de privacidad en TiDB Cloud...</strong>
@@ -311,8 +286,8 @@
     </div>
   </div>
 
-  <script src="/static/graficas.js?v=6"></script>
-  <script src="/static/dashboard.js?v=6"></script>
+  <script src="/static/graficas.js?v=7"></script>
+  <script src="/static/dashboard.js?v=7"></script>
 </body>
 
 </html>
